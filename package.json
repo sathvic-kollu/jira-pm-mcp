@@ -1,0 +1,59 @@
+{
+  "name": "jira-pm-mcp",
+  "version": "0.1.0",
+  "description": "A Jira MCP server built for project managers, not developers. Sprint health, burndown analysis, standup generation, blocker detection, and stakeholder status notes as an interpretation layer over the Jira API.",
+  "type": "module",
+  "bin": {
+    "jira-pm-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc && chmod +x dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "smoke": "tsx test/smoke.ts",
+    "test": "tsx test/normalize.test.ts && tsx test/health.test.ts && npm run build && tsx test/integration.ts",
+    "inspect": "npm run build && npx @modelcontextprotocol/inspector node dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "jira",
+    "project-management",
+    "agile",
+    "scrum",
+    "sprint",
+    "burndown",
+    "standup",
+    "claude",
+    "ai"
+  ],
+  "author": "Sathvic Kollu <sathvickollu@gmail.com> (https://sathvickollu.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/sathvic-kollu/jira-pm-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sathvic-kollu/jira-pm-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sathvic-kollu/jira-pm-mcp/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
