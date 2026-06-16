@@ -1,0 +1,55 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sathvic-kollu/jira-pm-mcp",
+  "title": "Jira for PMs",
+  "description": "A Jira MCP server for project managers: sprint health, burndown, velocity, standups, blocker detection, and weekly status notes. Includes a zero-config demo mode.",
+  "repository": {
+    "url": "https://github.com/sathvic-kollu/jira-pm-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/sathvic-kollu/jira-pm-mcp#readme",
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "jira-pm-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "JIRA_BASE_URL",
+          "description": "Your Jira Cloud site, e.g. https://your-company.atlassian.net. Leave unset to use the built-in demo data.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "JIRA_EMAIL",
+          "description": "Atlassian account email the API token belongs to. Needed for live Jira.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "JIRA_API_TOKEN",
+          "description": "Jira API token from id.atlassian.com. Needed for live Jira.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "JIRA_STORY_POINTS_FIELD",
+          "description": "Optional story-points custom field id, e.g. customfield_10016. Auto-detected if omitted.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "JIRA_DEMO_MODE",
+          "description": "Set to true to force the demo dataset even when credentials are present.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

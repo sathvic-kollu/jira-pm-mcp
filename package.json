@@ -1,6 +1,7 @@
 {
   "name": "jira-pm-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.sathvic-kollu/jira-pm-mcp",
   "description": "A Jira MCP server built for project managers, not developers. Sprint health, burndown analysis, standup generation, blocker detection, and stakeholder status notes as an interpretation layer over the Jira API.",
   "type": "module",
   "bin": {
