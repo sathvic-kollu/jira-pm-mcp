@@ -11,10 +11,12 @@ Most Jira integrations expose the raw API: read an issue, search JQL, move a tic
 
 `jira-pm-mcp` is that interpretation layer. You ask your AI assistant "how is the sprint doing?" and it answers like a delivery lead, not like a database.
 
+It is a standard [Model Context Protocol](https://modelcontextprotocol.io) server, so it works with any MCP client (Claude, Cursor, Cline, Continue, and more) no matter which model is behind it, and it needs no AI API key of its own. The only credential it uses is a Jira API token.
+
 ```
 You: How is the current sprint tracking?
 
-Claude (via jira-pm-mcp):
+Your AI assistant (via jira-pm-mcp):
 Sprint Health: MBANK Sprint 24
 Verdict: At risk. 32% of points done with 36% of the time used,
 projected to land around 88% of committed work.
@@ -34,10 +36,10 @@ npm install
 npm run smoke
 ```
 
-Once the package is published to npm, the same demo server is one command:
+Or run the published package directly, no clone needed:
 
 ```bash
-npx jira-pm-mcp
+npx -y jira-pm-mcp
 ```
 
 ## What it does
@@ -53,6 +55,22 @@ Seven PM tools and two discovery helpers. Every one of them defaults to the acti
 | `blocker_report` | Everything in the way, ranked by severity. Flags, blocked-by links, hard statuses, stale tickets, and natural-language cues in comments. |
 | `weekly_status_note` | A stakeholder-ready note with a single RAG status, what shipped, the top risks, velocity context, and next week's focus. |
 | `jira_list_boards` / `jira_list_sprints` | Discovery helpers for ids when you need them. |
+
+### What you can ask
+
+You talk to it in plain language through your AI client. It maps your request to the right tool and reads the answer back to you. For example:
+
+- "How is the current sprint tracking? Are we going to make it?"
+- "What is blocked right now, and who owns each blocker?"
+- "Write today's standup." or "Give me Monday's standup covering the weekend."
+- "Show me the burndown and tell me if we are behind."
+- "What is our velocity, and how much should we commit next sprint?"
+- "Draft this week's status note for stakeholders."
+- "Did scope change mid-sprint?"
+- "Which tickets have gone stale or have no owner?"
+- "List the boards." or "List the open sprints on board 3."
+
+You do not need to know JQL, custom field ids, or which tool to call. Ask the question a PM would ask. Everything defaults to the active sprint, so most questions need no extra detail.
 
 <details>
 <summary><b>Example: blocker_report</b></summary>
@@ -151,9 +169,13 @@ The server reads Jira Cloud over the REST and Agile APIs with an API token. Set 
 
 If your team does not estimate in story points, every tool falls back to issue counts automatically. The story-points field is auto-detected from your site's field list, so you usually do not need to set it.
 
-## Use it with Claude Desktop
+## Connect your AI client
 
-Add this to `claude_desktop_config.json` (Settings to Developer to Edit Config), then restart Claude Desktop:
+`jira-pm-mcp` speaks the Model Context Protocol, so any MCP-capable client can use it, whichever model is behind it: Claude Desktop, Claude Code, Cursor, Cline, Continue, Zed, Windsurf, LibreChat, and MCP-based agent frameworks. The server uses no AI API key of its own. The setup is the same everywhere: run the `npx jira-pm-mcp` command and pass your Jira details as environment variables.
+
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` (Settings, Developer, Edit Config), then restart Claude Desktop:
 
 ```json
 {
@@ -171,9 +193,23 @@ Add this to `claude_desktop_config.json` (Settings to Developer to Edit Config),
 }
 ```
 
-Leave the `env` block out entirely to run in demo mode first. Then ask Claude things like "summarize sprint health", "write this week's status note", or "what is blocked right now".
+Leave the `env` block out entirely to run in demo mode first.
 
-Before the package is on npm, point the config at your local build instead:
+### Claude Code
+
+```bash
+claude mcp add jira-pm \
+  -e JIRA_BASE_URL=https://your-company.atlassian.net \
+  -e JIRA_EMAIL=you@company.com \
+  -e JIRA_API_TOKEN=your-token \
+  -- npx -y jira-pm-mcp
+```
+
+### Cursor, Cline, Continue, Zed, Windsurf, and others
+
+These read the same `mcpServers` JSON as Claude Desktop, in the client's own MCP config file (often `mcp.json` or the client settings UI). Use the exact block shown for Claude Desktop. The server is identical; only the model driving the client differs.
+
+### Running from source (for development)
 
 ```json
 {
@@ -185,14 +221,6 @@ Before the package is on npm, point the config at your local build instead:
   }
 }
 ```
-
-## Use it with Claude Code
-
-```bash
-claude mcp add jira-pm -- npx -y jira-pm-mcp
-```
-
-Set the same environment variables in your shell, or add them to the command.
 
 ## How it works
 
