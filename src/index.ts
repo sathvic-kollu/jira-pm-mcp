@@ -12,6 +12,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { describeConfig, loadConfig } from "./config.js";
 import { createProvider } from "./provider.js";
 import { registerAllTools } from "./tools/registry.js";
+import { printHelp, runCheck, runDemo } from "./demo.js";
 import type { ToolDeps } from "./tools/util.js";
 
 export const SERVER_NAME = "jira-pm-mcp";
@@ -27,6 +28,20 @@ export function buildServer(deps: ToolDeps): McpServer {
 }
 
 async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    printHelp();
+    return;
+  }
+  if (args.includes("--demo") || args.includes("demo")) {
+    await runDemo();
+    return;
+  }
+  if (args.includes("--check") || args.includes("check")) {
+    await runCheck();
+    return;
+  }
+
   const config = loadConfig();
   const provider = createProvider(config);
   const server = buildServer({ provider, config });
@@ -36,6 +51,18 @@ async function main(): Promise<void> {
 
   // Logs must go to stderr; stdout is the MCP protocol channel.
   console.error(`${SERVER_NAME} v${SERVER_VERSION} running in ${describeConfig(config)}`);
+
+  // If a person ran this directly in a terminal (stdin is a TTY, so no MCP
+  // client is driving it), tell them what to do instead of appearing to hang.
+  if (process.stdin.isTTY) {
+    console.error(
+      "\nThis is an MCP server. It is now waiting for a client on stdin.\n" +
+        "To see sample output instead, run:  npx jira-pm-mcp --demo\n" +
+        "To use it, add it to an MCP client (Claude Desktop, Cursor, Cline):\n" +
+        "  https://github.com/sathvic-kollu/jira-pm-mcp\n" +
+        "Press Ctrl+C to exit.",
+    );
+  }
 }
 
 main().catch((err) => {

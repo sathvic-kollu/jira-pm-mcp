@@ -39,8 +39,10 @@ npm run smoke
 Or run the published package directly, no clone needed:
 
 ```bash
-npx -y jira-pm-mcp
+npx -y jira-pm-mcp --demo
 ```
+
+(Running `npx -y jira-pm-mcp` with no flag starts the MCP server on stdio, which is what an MCP client launches. Use `--demo` to see output in a plain terminal.)
 
 ## What it does
 
@@ -168,6 +170,17 @@ The server reads Jira Cloud over the REST and Agile APIs with an API token. Set 
 | `JIRA_DEMO_MODE` | no | set to `true` to force the demo dataset |
 
 If your team does not estimate in story points, every tool falls back to issue counts automatically. The story-points field is auto-detected from your site's field list, so you usually do not need to set it.
+
+Verify the connection in one command before wiring it into a client:
+
+```bash
+JIRA_BASE_URL=https://your-company.atlassian.net \
+JIRA_EMAIL=you@company.com \
+JIRA_API_TOKEN=your-token \
+npx -y jira-pm-mcp --check
+```
+
+It prints the boards it can see, the detected story-points field, and the target sprint, or a clear error if something is misconfigured.
 
 ## Connect your AI client
 
